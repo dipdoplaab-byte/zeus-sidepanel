@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Zeus — настройки</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="settings-page">
+  <div class="settings-wrap">
+    <header class="settings-head">
+      <div>
+        <div class="settings-logo">Zeus <span>панель браузера</span></div>
+        <div class="settings-sub" data-i18n="settingsSub">Настройки ассистента и режимов работы</div>
+      </div>
+      <button id="btn-close-settings" class="ghost-btn" data-i18n="close">Закрыть</button>
+    </header>
+
+    <section class="card">
+      <h2 data-i18n="modeTitle">Режим работы</h2>
+      <div class="mode-cards">
+        <label class="mode-card" id="card-local">
+          <input type="radio" name="mode" value="local" />
+          <div class="mode-card-icon">◉</div>
+          <div class="mode-card-title" data-i18n="modeLocalTitle">Build</div>
+          <div class="mode-card-desc" data-i18n="modeLocalDesc">Агент собирает HTML прямо в браузере через ваши модели или локальную Ollama. Доступа к ПК нет.</div>
+        </label>
+        <label class="mode-card" id="card-mcp">
+          <input type="radio" name="mode" value="mcp" />
+          <div class="mode-card-icon">⬡</div>
+          <div class="mode-card-title" data-i18n="mcpLabel">Plan</div>
+          <div class="mode-card-desc" data-i18n="modeMcpDesc">Агент только планирует действия и объясняет шаги, не меняя страницу.</div>
+        </label>
+      </div>
+    </section>
+
+    <section class="card" id="providers-card">
+      <div class="card-head">
+        <h2 data-i18n="providersTitle">Провайдеры моделей</h2>
+        <button id="btn-add-provider" class="ghost-btn">+ <span data-i18n="addProvider">Добавить</span></button>
+      </div>
+      <p class="muted" data-i18n="providersHint">Базовый провайдер — локальная Ollama (http://127.0.0.1:11434). Список моделей подтягивается автоматически.</p>
+      <div id="provider-list" class="provider-list"></div>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="opencodeTitle">Plan</h2>
+      <div class="grid-2 single-col">
+        <label class="field"><span data-i18n="bridgeUrl">Адрес моста (WebSocket)</span><input id="cfg-bridgeUrl" type="text" value="ws://127.0.0.1:8787/extension" /></label>
+        <label class="field"><span data-i18n="opencodeUrl">API</span><input id="cfg-opencodeUrl" type="text" value="http://127.0.0.1:4096" /></label>
+        <label class="field"><span data-i18n="opencodeModel">Модель (необязательно)</span><input id="cfg-opencodeModel" type="text" placeholder="например moonshotai/kimi-k2.5" /></label>
+        <label class="field checkbox"><input id="cfg-autoConnect" type="checkbox" checked /><span data-i18n="autoConnect">Подключаться к мосту автоматически</span></label>
+      </div>
+      <div class="row-actions">
+        <button id="btn-test-bridge" class="ghost-btn" data-i18n="testBridge">Проверить мост</button>
+        <button id="btn-test-opencode" class="ghost-btn" data-i18n="testOpencode">Проверить API</button>
+        <span id="mcp-status" class="status-line"></span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="behaviorTitle">Поведение</h2>
+      <div class="grid-2">
+        <label class="field"><span data-i18n="systemPrompt">Системный промпт</span><textarea id="cfg-systemPrompt" rows="3"></textarea></label>
+        <div>
+          <label class="field"><span data-i18n="temperature">Температура</span><input id="cfg-temperature" type="number" min="0" max="2" step="0.1" value="0.3" /></label>
+          <label class="field"><span data-i18n="maxTokens">Максимум токенов</span><input id="cfg-maxTokens" type="number" min="256" step="256" value="4096" /></label>
+        </div>
+        <label class="field checkbox"><input id="cfg-safeMode" type="checkbox" /><span data-i18n="safeMode">Safe Mode (безопасный режим)</span></label>
+        <label class="field checkbox"><input id="cfg-showToolCalls" type="checkbox" checked /><span data-i18n="showToolCalls">Показывать вызовы инструментов</span></label>
+        <label class="field checkbox"><input id="cfg-allowJs" type="checkbox" /><span data-i18n="allowJs">Разрешить произвольный JS на странице (опасно)</span></label>
+        <label class="field"><span data-i18n="language">Язык интерфейса</span><select id="cfg-language"><option value="ru">Русский</option><option value="en">English</option></select></label>
+        <label class="field"><span data-i18n="theme">Тема</span><select id="cfg-theme"><option value="light" data-i18n="themeLight">Светлая</option><option value="dark" data-i18n="themeDark">Тёмная</option></select></label>
+      </div>
+    </section>
+
+    <div class="settings-footer">
+      <button id="btn-reset" class="ghost-btn danger" data-i18n="reset">Сбросить</button>
+      <button id="btn-save" class="primary-btn" data-i18n="save">Сохранить</button>
+    </div>
+  </div>
+  <div id="toast" class="toast hidden"></div>
+  <script type="module" src="js/settings.js"></script>
+</body>
+</html>

@@ -1,0 +1,227 @@
+[
+  {
+    "name": "read_page",
+    "description": "Read the visible text of the current browser tab. Use this to understand what is on the page before acting.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "limit": { "type": "number", "description": "Maximum characters to return (default 6000)" }
+      }
+    }
+  },
+  {
+    "name": "get_page_info",
+    "description": "Get title, URL and language of the current tab.",
+    "parameters": { "type": "object", "properties": {} }
+  },
+  {
+    "name": "dom_snapshot",
+    "description": "List interactive elements (inputs, buttons, links) with numeric indices, text and attributes. Use indices with click/fill/press_key for reliable interaction.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "limit": { "type": "number", "description": "Maximum elements (default 80)" }
+      }
+    }
+  },
+  {
+    "name": "click",
+    "description": "Click an element. Provide exactly one way to locate it: selector, text, or index from dom_snapshot.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "selector": { "type": "string", "description": "CSS selector" },
+        "text": { "type": "string", "description": "Visible text to match (exact or substring)" },
+        "index": { "type": "number", "description": "Index from dom_snapshot" },
+        "nth": { "type": "number", "description": "Which match to use, 0-based (default 0)" }
+      }
+    }
+  },
+  {
+    "name": "click_at",
+    "description": "Click at absolute page pixel coordinates (x, y). Useful for canvas games and custom widgets that are not DOM elements.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "button": { "type": "string", "enum": ["left", "right"] }
+      },
+      "required": ["x", "y"]
+    }
+  },
+  {
+    "name": "fill",
+    "description": "Type a value into an input, textarea or contenteditable element.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "value": { "type": "string", "description": "Value to type" },
+        "selector": { "type": "string", "description": "CSS selector" },
+        "text": { "type": "string", "description": "Visible label/text to match" },
+        "index": { "type": "number", "description": "Index from dom_snapshot" },
+        "clear": { "type": "boolean", "description": "Clear existing value first (default true)" }
+      },
+      "required": ["value"]
+    }
+  },
+  {
+    "name": "press_key",
+    "description": "Press a keyboard key, optionally on a focused element selected by selector/index.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "key": { "type": "string", "description": "Key name, e.g. Enter, Tab, Escape, ArrowDown, Backspace, a single character"},
+        "selector": { "type": "string" },
+        "index": { "type": "number" }
+      },
+      "required": ["key"]
+    }
+  },
+  {
+    "name": "select_option",
+    "description": "Select an option in a <select> element by value or visible label.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "value": { "type": "string" },
+        "label": { "type": "string" },
+        "selector": { "type": "string" },
+        "index": { "type": "number" }
+      }
+    }
+  },
+  {
+    "name": "scroll",
+    "description": "Scroll the current page up or down.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "direction": { "type": "string", "enum": ["up", "down"], "description": "Direction" },
+        "amount": { "type": "number", "description": "Pixels (default 600)" },
+        "toBottom": { "type": "boolean", "description": "Jump to bottom of page" }
+      },
+      "required": ["direction"]
+    }
+  },
+  {
+    "name": "navigate",
+    "description": "Navigate the current tab to a URL, or open the URL in a new tab.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "url": { "type": "string", "description": "Full URL including https://" },
+        "newTab": { "type": "boolean", "description": "Open in a new tab instead of current (default false)" }
+      },
+      "required": ["url"]
+    }
+  },
+  {
+    "name": "get_links",
+    "description": "Extract links from the current page, optionally filtered by text.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "filter": { "type": "string", "description": "Only links whose text/href contains this string" },
+        "limit": { "type": "number", "description": "Maximum links (default 50)" }
+      }
+    }
+  },
+  {
+    "name": "extract",
+    "description": "Extract text or an attribute from all elements matching a CSS selector.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "selector": { "type": "string", "description": "CSS selector" },
+        "attribute": { "type": "string", "description": "Attribute name; omit to read text content" },
+        "limit": { "type": "number", "description": "Maximum matches (default 50)" }
+      },
+      "required": ["selector"]
+    }
+  },
+  {
+    "name": "list_tabs",
+    "description": "List all open browser tabs with their id, title and URL.",
+    "parameters": { "type": "object", "properties": {} }
+  },
+  {
+    "name": "switch_tab",
+    "description": "Activate a tab by its numeric id or by a substring of its URL/title.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "tabId": { "type": "number" },
+        "url": { "type": "string" },
+        "title": { "type": "string" }
+      }
+    }
+  },
+  {
+    "name": "close_tab",
+    "description": "Close a tab by id. The active tab cannot be closed.",
+    "parameters": {
+      "type": "object",
+      "properties": { "tabId": { "type": "number" } },
+      "required": ["tabId"]
+    }
+  },
+  {
+    "name": "screenshot",
+    "description": "Capture a screenshot of the visible area of the current tab. Returns an image that the model can see.",
+    "parameters": { "type": "object", "properties": {} }
+  },
+  {
+    "name": "wait",
+    "description": "Wait for a number of milliseconds, useful after navigation or animation.",
+    "parameters": {
+      "type": "object",
+      "properties": { "ms": { "type": "number", "description": "Milliseconds (default 800, max 10000)" } }
+    }
+  },
+  {
+    "name": "hover",
+    "description": "Move the mouse over an element to reveal menus/tooltips.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "selector": { "type": "string" },
+        "text": { "type": "string" },
+        "index": { "type": "number" }
+      }
+    }
+  },
+  {
+    "name": "highlight",
+    "description": "Temporarily outline an element so the user can see what the assistant is acting on.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "selector": { "type": "string" },
+        "index": { "type": "number" },
+        "ms": { "type": "number", "description": "How long to keep the outline (default 1500)" }
+      }
+    }
+  },
+  {
+    "name": "render_html",
+    "description": "Build a page directly in the current browser tab by replacing its body HTML. Use this in BUILD mode to create or redesign pages without file access.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "html": { "type": "string", "description": "Complete HTML markup for the page body (including inline <style> if needed)" },
+        "title": { "type": "string", "description": "Optional document title" }
+      },
+      "required": ["html"]
+    }
+  },
+  {
+    "name": "run_js",
+    "description": "Run arbitrary JavaScript in the page context. Disabled by default; enable it in settings. Use only when no other tool can do the job.",
+    "parameters": {
+      "type": "object",
+      "properties": { "code": { "type": "string", "description": "JavaScript source to execute" } },
+      "required": ["code"]
+    }
+  }
+]

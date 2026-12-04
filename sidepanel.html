@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Zeus</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <button id="btn-back" class="icon-btn" title="Назад">‹</button>
+      <div class="brand-mark" aria-hidden="true">Z</div>
+      <div class="brand">
+        <span id="brand-title">Zeus</span>
+        <span class="brand-spark" aria-hidden="true"></span>
+      </div>
+      <div class="top-actions">
+          <button id="btn-mode" class="mode-chip" title="Переключить режим">
+          <span class="dot"></span><span id="mode-label">BUILD</span>
+        </button>
+        <button id="btn-history" class="icon-btn" title="История чатов">☰</button>
+        <button id="btn-menu" class="icon-btn" title="Меню">···</button>
+      </div>
+    </header>
+
+    <div class="subbar">
+      <button id="btn-new-chat" class="new-chat"><span class="mini-spark">+</span><span id="new-chat-label">Новый чат</span></button>
+      <span id="chat-title" class="chat-title"></span>
+    </div>
+
+    <div id="mode-banner" class="mode-banner">
+      <span id="mode-status-dot" class="status-dot"></span>
+      <span id="mode-status-text">Ollama · подключение проверяется…</span>
+      <button id="btn-mode-settings" class="link-btn">Настроить</button>
+    </div>
+
+    <main id="messages" class="messages" aria-live="polite"></main>
+
+    <div id="typing" class="typing hidden">
+      <span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>
+      <span id="typing-label">думает над ответом</span>
+    </div>
+
+    <footer class="composer">
+      <div id="attachments" class="attachments"></div>
+      <div class="composer-row">
+        <button id="btn-attach" class="plus-btn" title="Прикрепить файл">+</button>
+        <div id="input" class="input" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="Напиши сообщение…"></div>
+        <button id="btn-voice" class="voice-btn" title="Голосовой ввод">◉</button>
+        <button id="btn-send" class="send-btn" title="Отправить">↑</button>
+      </div>
+      <div class="composer-hint">
+        <span id="hint">Проверяй важную информацию.</span>
+        <button id="btn-stop" class="stop-btn hidden">■ Стоп</button>
+      </div>
+    </footer>
+  </div>
+
+  <aside id="drawer" class="drawer hidden">
+    <div class="drawer-head">
+      <span id="drawer-title">История чатов</span>
+      <button id="btn-close-drawer" class="icon-btn">×</button>
+    </div>
+    <div id="chat-list" class="chat-list"></div>
+  </aside>
+
+  <div id="menu" class="menu hidden">
+    <button data-action="settings">⚙ <span data-i18n="menuSettings">Настройки</span></button>
+    <button data-action="mode-local">◉ <span data-i18n="menuModeLocal">Build</span></button>
+    <button data-action="mode-mcp">⬡ <span data-i18n="menuModeMcp">Plan</span></button>
+    <button data-action="theme">◐ <span data-i18n="menuTheme">Тёмная тема</span></button>
+    <button data-action="clear">× <span data-i18n="menuClear">Очистить чат</span></button>
+    <button data-action="export">↓ <span data-i18n="menuExport">Экспорт чата</span></button>
+    <button data-action="about">i <span data-i18n="menuAbout">О расширении</span></button>
+  </div>
+
+  <input id="file-input" type="file" multiple accept="image/*,.txt,.md,.json,.csv,.log" hidden />
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
