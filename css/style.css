@@ -65,7 +65,7 @@ button:disabled { opacity: .45; cursor: not-allowed; }
   border: 0;
 }
 .mode-chip .dot { width: 6px; height: 6px; background: var(--muted); }
-.mode-chip.mcp .dot { background: var(--accent); }
+.mode-chip.plan .dot { background: var(--accent); }
 .mode-chip.error .dot { background: var(--err); }
 
 .subbar { display: flex; align-items: center; justify-content: space-between; padding: 9px 12px 3px; gap: 10px; flex: 0 0 auto; }

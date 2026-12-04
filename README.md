@@ -1,13 +1,13 @@
 ﻿# Zeus AI Sidepanel
 
-Zeus is a Chrome/Chromium browser extension (Manifest V3) that adds an AI assistant to the browser side panel. It lets you chat with your own models (for example Ollama or any compatible provider endpoint) or work through an MCP bridge connected to OpenCode.
+Zeus is a Chrome/Chromium browser extension (Manifest V3) that adds an AI assistant to the browser side panel. It lets you chat with your own models (for example Ollama or any compatible provider endpoint) or use the Plan mode through a local bridge connected to OpenCode.
 
 ## What it does
 
 - **Side panel chat UI** — opens inside the browser side panel so the assistant is always available next to the current page.
 - **Two working modes**
-  - **Build / local-provider mode** — chat using your configured model provider (Ollama or another compatible endpoint).
-  - **Plan / MCP bridge mode** — connect to an OpenCode MCP bridge for tool-assisted workflows.
+  - **Build mode** — the agent builds HTML directly in the current tab using your configured model provider (Ollama or another compatible endpoint).
+  - **Plan mode** — the agent only plans steps and explains them via an OpenCode bridge, without changing the page. (Formerly called the "MCP" mode; saved `mode: 'mcp'` / `'local'` values are migrated automatically.)
 - **Chat history** — create, switch, and keep multiple conversations.
 - **Page-aware assistance** — content script integration for working with the active tab/page context.
 - **Attachments and voice input** — attach files/images and use voice input from the composer.
@@ -28,7 +28,7 @@ extension/
 │   ├── background.js    # Service worker (side panel behavior, context menus, etc.)
 │   ├── content.js       # Content script for page integration
 │   ├── providers.js     # Model/provider requests
-│   ├── bridge-client.js # MCP bridge client
+│   ├── bridge-client.js # Plan-mode WebSocket bridge client
 │   ├── opencode.js      # OpenCode integration
 │   ├── store.js         # Local storage/state
 │   ├── tools.js         # Tool definitions/loading
@@ -42,7 +42,7 @@ extension/
 
 - A Chromium-based browser with side panel support (Chrome 114+).
 - For local mode: a running model provider (for example Ollama) or a compatible API endpoint.
-- For MCP mode: a running OpenCode MCP bridge configured in settings.
+- For Plan mode: a running OpenCode bridge configured in settings.
 
 ## Installation (unpacked)
 
@@ -56,7 +56,7 @@ extension/
 
 1. Open the Zeus side panel.
 2. Open **Settings** from the menu.
-3. Configure your provider (Ollama / custom endpoint) or MCP bridge connection.
+3. Configure your provider (Ollama / custom endpoint) or Plan bridge connection.
 4. Start a new chat and choose the mode you need.
 
 ## Permissions

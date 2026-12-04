@@ -1,5 +1,5 @@
 const DEFAULT_SETTINGS = {
-  mode: 'local',
+  mode: 'build', // 'build' | 'plan' ('local'/'mcp' are legacy aliases, normalized in getSettings)
   language: 'ru',
   theme: 'light',
   providers: [{
@@ -31,6 +31,10 @@ export async function getSettings() {
   const data = await chrome.storage.local.get(SETTINGS_KEY);
   const saved = data[SETTINGS_KEY] || {};
   const settings = { ...DEFAULT_SETTINGS, ...saved };
+  // Normalize legacy mode values: 'local' -> 'build', 'mcp' -> 'plan'.
+  if (settings.mode === 'local') settings.mode = 'build';
+  else if (settings.mode === 'mcp') settings.mode = 'plan';
+  else if (settings.mode !== 'plan') settings.mode = 'build';
   if (!Array.isArray(settings.providers) || !settings.providers.length) {
     settings.providers = structuredClone(DEFAULT_SETTINGS.providers);
   }
@@ -51,7 +55,30 @@ export async function resetSettings() {
 
 export async function getChats() {
   const data = await chrome.storage.local.get(CHATS_KEY);
-  return data[CHATS_KEY] || [];
+  const chats = Array.isArray(data[CHATS_KEY]) ? data[CHATS_KEY] : [];
+  // Legacy migration: the OpenCode session used to be stored globally in settings.
+  let legacySid = null;
+  if (chats.some(c => c.opencodeSessionId == null)) {
+    const s = await chrome.storage.local.get(SETTINGS_KEY);
+    legacySid = s[SETTINGS_KEY]?.opencodeSessionId || null;
+  }
+  let changed = false;
+  for (const c of chats) {
+    if (c.opencodeSessionId == null) {
+      c.opencodeSessionId = legacySid || '';
+      changed = true;
+    }
+  }
+  if (legacySid) {
+    const s = await chrome.storage.local.get(SETTINGS_KEY);
+    if (s[SETTINGS_KEY]?.opencodeSessionId) {
+      const settings = { ...s[SETTINGS_KEY] };
+      delete settings.opencodeSessionId;
+      await chrome.storage.local.set({ [SETTINGS_KEY]: settings });
+    }
+  }
+  if (changed) await saveChats(chats);
+  return chats;
 }
 
 export async function saveChats(chats) {
@@ -74,5 +101,5 @@ export async function deleteChat(id) {
 }
 
 export function newChat() {
-  return { id: 'chat_' + Date.now().toString(36), title: '', created: Date.now(), messages: [] };
+  return { id: 'chat_' + Date.now().toString(36), title: '', created: Date.now(), messages: [], opencodeSessionId: '' };
 }

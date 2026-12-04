@@ -19,17 +19,17 @@
     <section class="card">
       <h2 data-i18n="modeTitle">Режим работы</h2>
       <div class="mode-cards">
-        <label class="mode-card" id="card-local">
-          <input type="radio" name="mode" value="local" />
+        <label class="mode-card" id="card-build">
+          <input type="radio" name="mode" value="build" />
           <div class="mode-card-icon">◉</div>
-          <div class="mode-card-title" data-i18n="modeLocalTitle">Build</div>
-          <div class="mode-card-desc" data-i18n="modeLocalDesc">Агент собирает HTML прямо в браузере через ваши модели или локальную Ollama. Доступа к ПК нет.</div>
+          <div class="mode-card-title" data-i18n="modeBuildTitle">Build</div>
+          <div class="mode-card-desc" data-i18n="modeBuildDesc">Агент собирает HTML прямо в браузере через ваши модели или локальную Ollama. Доступа к ПК нет.</div>
         </label>
-        <label class="mode-card" id="card-mcp">
-          <input type="radio" name="mode" value="mcp" />
+        <label class="mode-card" id="card-plan">
+          <input type="radio" name="mode" value="plan" />
           <div class="mode-card-icon">⬡</div>
-          <div class="mode-card-title" data-i18n="mcpLabel">Plan</div>
-          <div class="mode-card-desc" data-i18n="modeMcpDesc">Агент только планирует действия и объясняет шаги, не меняя страницу.</div>
+          <div class="mode-card-title" data-i18n="modePlanTitle">Plan</div>
+          <div class="mode-card-desc" data-i18n="modePlanDesc">Агент только планирует действия и объясняет шаги, не меняя страницу.</div>
         </label>
       </div>
     </section>
@@ -54,7 +54,7 @@
       <div class="row-actions">
         <button id="btn-test-bridge" class="ghost-btn" data-i18n="testBridge">Проверить мост</button>
         <button id="btn-test-opencode" class="ghost-btn" data-i18n="testOpencode">Проверить API</button>
-        <span id="mcp-status" class="status-line"></span>
+        <span id="plan-status" class="status-line"></span>
       </div>
     </section>
 

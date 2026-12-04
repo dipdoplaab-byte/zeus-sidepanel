@@ -114,7 +114,8 @@ function collect() {
   if (!S.providers.some(p => p.id === S.activeProviderId)) {
     S.activeProviderId = S.providers.find(p => p.enabled)?.id || S.providers[0]?.id || S.activeProviderId;
   }
-  S.mode = document.querySelector('input[name="mode"]:checked').value;
+  const modeChecked = document.querySelector('input[name="mode"]:checked');
+  if (modeChecked) S.mode = modeChecked.value;
   S.bridgeUrl = $('cfg-bridgeUrl').value;
   S.opencodeUrl = $('cfg-opencodeUrl').value;
   S.opencodeModel = $('cfg-opencodeModel').value;
@@ -131,7 +132,11 @@ function collect() {
 }
 
 function fill() {
-  document.querySelector(`input[name="mode"][value="${S.mode}"]`).checked = true;
+  // Legacy saved values ('local'/'mcp') map to the new radio values ('build'/'plan').
+  const legacyMode = { local: 'build', mcp: 'plan' };
+  const mode = legacyMode[S.mode] || (S.mode === 'plan' ? 'plan' : 'build');
+  const radio = document.querySelector(`input[name="mode"][value="${mode}"]`);
+  if (radio) radio.checked = true;
   $('cfg-bridgeUrl').value = S.bridgeUrl;
   $('cfg-opencodeUrl').value = S.opencodeUrl;
   $('cfg-opencodeModel').value = S.opencodeModel || '';
@@ -173,20 +178,20 @@ function bind() {
   $('btn-close-settings').onclick = () => window.close();
   $('btn-test-bridge').onclick = () => {
     const url = $('cfg-bridgeUrl').value;
-    $('mcp-status').textContent = 'Проверка…';
+    $('plan-status').textContent = 'Проверка…';
     try {
       const ws = new WebSocket(url);
-      const timer = setTimeout(() => { ws.close(); $('mcp-status').textContent = t('connectionFail'); }, 2500);
-      ws.onopen = () => { clearTimeout(timer); $('mcp-status').textContent = t('connectionOk') + ' · WebSocket'; ws.close(); };
-      ws.onerror = () => { clearTimeout(timer); $('mcp-status').textContent = t('connectionFail'); };
-    } catch (e) { $('mcp-status').textContent = e.message; }
+      const timer = setTimeout(() => { ws.close(); $('plan-status').textContent = t('connectionFail'); }, 2500);
+      ws.onopen = () => { clearTimeout(timer); $('plan-status').textContent = t('connectionOk') + ' · WebSocket'; ws.close(); };
+      ws.onerror = () => { clearTimeout(timer); $('plan-status').textContent = t('connectionFail'); };
+    } catch (e) { $('plan-status').textContent = e.message; }
   };
   $('btn-test-opencode').onclick = async () => {
-    $('mcp-status').textContent = 'Проверка…';
+    $('plan-status').textContent = 'Проверка…';
     try {
       await testOpenCode($('cfg-opencodeUrl').value);
-      $('mcp-status').textContent = t('connectionOk') + ' · OpenCode';
-    } catch (e) { $('mcp-status').textContent = t('connectionFail') + ': ' + e.message; }
+      $('plan-status').textContent = t('connectionOk') + ' · OpenCode';
+    } catch (e) { $('plan-status').textContent = t('connectionFail') + ': ' + e.message; }
   };
   $('cfg-language').onchange = () => { collect(); setLang(S.language); applyI18n(); renderProviders(); };
   $('cfg-theme').onchange = () => { collect(); document.body.dataset.theme = S.theme === 'dark' ? 'dark' : 'light'; saveSettings(S); };
