@@ -131,9 +131,10 @@ function mcpContent(result) {
 async function connectBridgeFromBackground() {
   const data = await chrome.storage.local.get('settings');
   const settings = data.settings || {};
-  // The bridge is only needed in MCP mode. Avoid a failed WS connection (and a
+  // The bridge is only needed in Plan mode. Avoid a failed WS connection (and a
   // Chrome extension error) while the user works with local models.
-  if (settings.mode !== 'mcp') {
+  // 'mcp' is a legacy alias for 'plan'.
+  if (settings.mode !== 'plan' && settings.mode !== 'mcp') {
     if (bridgeWs) { try { bridgeWs.close(); } catch { /* ignore */ } bridgeWs = null; }
     bridgeUrl = '';
     return;
