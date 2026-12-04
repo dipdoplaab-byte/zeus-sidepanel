@@ -1,4 +1,4 @@
-﻿# Zeus AI Sidepanel
+# Zeus AI Sidepanel
 
 Zeus is a Chrome/Chromium browser extension (Manifest V3) that adds an AI assistant to the browser side panel. It lets you chat with your own models (for example Ollama or any compatible provider endpoint) or work through an MCP bridge connected to OpenCode.
 
@@ -67,6 +67,7 @@ The extension requests permissions such as `sidePanel`, `activeTab`, `tabs`, `sc
 
 - This repository contains the extension source code (no build step required).
 - Review and configure endpoints before use, especially if you connect to local services.
+- The optional **Allow arbitrary JS** setting lets the assistant execute JavaScript in the active page (MAIN world) through the `run_js` tool. Enable it only when you trust the model/prompt and understand the risk.
 
 ## License
 

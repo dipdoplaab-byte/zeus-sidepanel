@@ -45,12 +45,13 @@ function renderMarkdown(text) {
   html = html.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
   html = html.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noreferrer">$1</a>');
   html = html.split('\n').map(line => {
-    if (/^\s*[-*] /.test(line)) return '<li>' + line.replace(/^\s*[-*] /, '') + '</li>';
-    if (/^\s*\d+\. /.test(line)) return '<li>' + line.replace(/^\s*\d+\. /, '') + '</li>';
+    if (/^\s*[-*] /.test(line)) return '<uli>' + line.replace(/^\s*[-*] /, '') + '</uli>';
+    if (/^\s*\d+\. /.test(line)) return '<oli>' + line.replace(/^\s*\d+\. /, '') + '</oli>';
     return line;
   }).join('\n');
-  html = html.replace(/((?:<li>.*<\/li>\n?)+)/g, '<ul>$1</ul>');
-  html = html.split('\n\n').map(p => (p.includes('<ul>') || p.includes('<pre') || p.includes('<div class="code-wrap"') || p.includes('\u0000CODE')) ? p : '<p>' + p.replace(/\n/g, '<br>') + '</p>').join('');
+  html = html.replace(/((?:<uli>.*<\/uli>\n?)+)/g, (m) => '<ul>' + m.replace(/<\/?uli>/g, (t) => t.replace('uli', 'li')) + '</ul>');
+  html = html.replace(/((?:<oli>.*<\/oli>\n?)+)/g, (m) => '<ol>' + m.replace(/<\/?oli>/g, (t) => t.replace('oli', 'li')) + '</ol>');
+  html = html.split('\n\n').map(p => (p.includes('<ul>') || p.includes('<ol>') || p.includes('<pre') || p.includes('<div class="code-wrap"') || p.includes('\u0000CODE')) ? p : '<p>' + p.replace(/\n/g, '<br>') + '</p>').join('');
   html = html.replace(/\u0000CODE(\d+)\u0000/g, (_, i) => codeBlocks[Number(i)] || '');
   return html;
 }
@@ -156,35 +157,38 @@ function updateModeUI() {
   els.hint.textContent = t('disclaimer');
   els.newChatLabel.textContent = t('newChat');
   els.brand.textContent = mcp ? `${t('brandName')} · MCP` : `${t('brandName')} · BUILD`;
-  els.typing.querySelector('#typing-label').textContent = t('thinking');
+  const typingLabel = els.typing.querySelector('#typing-label');
+  if (typingLabel) typingLabel.textContent = t('thinking');
   if (mcp) {
     const ok = S.bridgeConnected && S.opencodeOk;
-    els.banner.classList.toggle('hidden', ok);
+    els.banner.classList.remove('hidden');
     els.banner.classList.toggle('ok', ok);
     els.banner.classList.toggle('err', !ok);
     if (ok) {
-      els.bannerText.textContent = `MCP · готово${S.settings.opencodeModel ? ' · ' + S.settings.opencodeModel : ''}`;
+      const sid = S.chat?.opencodeSessionId ? ` · session ${String(S.chat.opencodeSessionId).slice(-8)}` : '';
+      els.bannerText.textContent = `MCP connected${S.settings.opencodeModel ? ' · ' + S.settings.opencodeModel : ''}${sid}`;
     } else if (!S.bridgeConnected) {
       els.bannerText.textContent = t('needBridge');
     } else {
-      els.bannerText.textContent = 'MCP · API недоступен';
+      els.bannerText.textContent = 'MCP bridge is connected, but OpenCode API is unavailable.';
     }
   } else {
     els.banner.classList.remove('hidden');
+    els.banner.classList.remove('err');
   }
 }
 
 async function refreshLocalStatus() {
   const p = S.settings.providers.find(x => x.id === S.settings.activeProviderId && x.enabled)
          || S.settings.providers.find(x => x.enabled);
-  if (!p) { els.bannerText.textContent = 'Нет активного провайдера'; return; }
+  if (!p) { els.bannerText.textContent = 'No active provider. Open settings and enable one.'; els.banner.classList.add('err'); return; }
   try {
     const models = await getModels(p);
     if (!p.model && models.length) {
       p.model = models[0];
       await saveSettings({ providers: S.settings.providers });
     }
-    els.bannerText.textContent = `${p.name} · моделей: ${models.length}${p.model ? ' · ' + p.model : ''}`;
+    els.bannerText.textContent = `${p.name} · models: ${models.length}${p.model ? ' · ' + p.model : ''}`;
     els.banner.classList.remove('err');
   } catch (e) {
     els.bannerText.textContent = `${p.name}: ${e.message}`;
@@ -211,24 +215,28 @@ async function connectBridge() {
 
 function buildLocalMessages(userText) {
   const buildInstruction = 'BUILD mode: you can create HTML pages directly in the current browser tab with the render_html tool. Use it for any request to build, redesign, or show a page. Work through the task step by step and do not stop in the middle; finish the page, then give a short summary.';
-  const sys = S.settings.systemPrompt + ' ' + buildInstruction + (S.settings.safeMode
-    ? ' Keep answers family-friendly and avoid unsafe content.' : '');
-  const out = [{ role: 'system', content: sys }];
-  const history = S.chat.messages.filter(m => m.text).slice(-16);
+  const safeInstruction = S.settings.safeMode
+    ? ' Safe mode is ON: avoid unsafe content and do not use destructive or risky actions.'
+    : '';
+  const sys = String(S.settings.systemPrompt || '') + ' ' + buildInstruction + safeInstruction;
+  const out = [{ role: 'system', content: sys.trim() }];
+  const history = (S.chat?.messages || []).filter(m => m && m.text).slice(-16);
   for (const m of history) {
     if (m.role === 'user') {
-      const content = [{ type: 'text', text: m.text }];
+      const content = [{ type: 'text', text: String(m.text || '') }];
       for (const a of m.attachments || []) {
-        if (a.dataUrl) content.push({ type: 'image_url', image_url: { url: a.dataUrl } });
-        else if (a.text) content[0].text += '\n\n--- ' + a.name + ' ---\n' + a.text.slice(0, 6000);
+        if (a?.dataUrl) content.push({ type: 'image_url', image_url: { url: a.dataUrl } });
+        else if (a?.text) content[0].text += '\n\n--- ' + (a.name || 'file') + ' ---\n' + String(a.text).slice(0, 6000);
       }
       out.push({ role: 'user', content });
-    } else {
-      out.push({ role: 'assistant', content: m.text });
+    } else if (m.role === 'assistant') {
+      out.push({ role: 'assistant', content: String(m.text || '') });
     }
   }
-  if (!out.some(m => m.role === 'user' && JSON.stringify(m.content).includes(userText))) {
-    out.push({ role: 'user', content: [{ type: 'text', text: userText }] });
+  // The current user message is already in chat history; keep this only as a fallback.
+  const hasUser = out.some(m => m.role === 'user');
+  if (!hasUser && userText) {
+    out.push({ role: 'user', content: [{ type: 'text', text: String(userText) }] });
   }
   return out;
 }
@@ -236,14 +244,14 @@ function buildLocalMessages(userText) {
 async function runLocal(text, assistant, signal) {
   const p = S.settings.providers.find(x => x.id === S.settings.activeProviderId && x.enabled)
          || S.settings.providers.find(x => x.enabled);
-  if (!p) throw new Error('Нет активного провайдера');
+  if (!p) throw new Error('No active provider. Enable a provider in settings.');
   if (!p.model) {
     const models = await getModels(p);
     if (!models.length) throw new Error(t('needModel'));
     p.model = models[0];
     await saveSettings({ providers: S.settings.providers });
   }
-  const tools = toOpenAITools(S.toolDefs, S.settings.allowJs);
+  const tools = toOpenAITools(S.toolDefs, { allowJs: S.settings.allowJs, safeMode: S.settings.safeMode });
   const finalText = await providerChat({
     provider: p, settings: S.settings, messages: buildLocalMessages(text), tools,
     signal,
@@ -264,26 +272,31 @@ async function runLocal(text, assistant, signal) {
   if (typeof finalText === 'string' && finalText.trim()) {
     const cur = String(assistant.text || '').trim();
     if (!cur) assistant.text = finalText;
-    else if (!cur.endsWith(finalText.trim()) && /не завершена|пустой ответ/i.test(finalText)) {
-      assistant.text = (assistant.text ? assistant.text + '\n\n' : '') + finalText;
-    }
   }
 }
 
 async function runMcp(text, assistant, signal) {
   if (!S.bridgeConnected) throw new Error(t('needBridge'));
-  let sid = S.settings.opencodeSessionId;
+  let sid = S.chat?.opencodeSessionId || '';
   await sendOpenCode({
-    url: S.settings.opencodeUrl, sessionId: sid, model: S.settings.opencodeModel || undefined,
-    text: 'PLAN mode: describe the steps and a short plan. Do not modify the page.\n\n' + text,
+    url: S.settings.opencodeUrl,
+    sessionId: sid,
+    model: S.settings.opencodeModel || undefined,
+    text: 'PLAN mode: describe the steps and a short plan. Do not modify the page.\n\n' + String(text || ''),
     signal,
     onEvent: ev => {
       if (ev.type === 'session') {
         sid = ev.sessionId;
-        saveSettings({ opencodeSessionId: sid });
-        els.bannerText.textContent = `PLAN · сессия ${sid.slice(-8)}`;
+        if (S.chat) {
+          S.chat.opencodeSessionId = sid;
+          upsertChat(S.chat).catch(() => {});
+        }
+        els.bannerText.textContent = `PLAN · session ${String(sid).slice(-8)}`;
       }
-      if (ev.type === 'token') { assistant.text = ev.text; renderMessages(); }
+      if (ev.type === 'token') {
+        assistant.text = String(ev.text || '');
+        renderMessages();
+      }
     }
   });
 }
@@ -309,8 +322,8 @@ async function send(textOverride) {
     if (S.settings.mode === 'mcp') await runMcp(text, assistant, S.controller.signal);
     else await runLocal(text, assistant, S.controller.signal);
   } catch (e) {
-    if (e.name !== 'AbortError') {
-      assistant.text = (assistant.text ? assistant.text + '\n\n' : '') + '**Ошибка:** ' + (e.message || String(e));
+    if (e?.name !== 'AbortError') {
+      assistant.text = (assistant.text ? assistant.text + '\n\n' : '') + '**Error:** ' + (e?.message || String(e));
     }
   } finally {
     S.sending = false;
@@ -318,7 +331,11 @@ async function send(textOverride) {
     els.send.disabled = false;
     els.stop.classList.add('hidden');
     els.typing.classList.add('hidden');
-    if (!S.chat.title) S.chat.title = (text || 'Без названия').slice(0, 48);
+    const last = S.chat.messages[S.chat.messages.length - 1];
+    if (last && last.role === 'assistant' && !String(last.text || '').trim() && !(last.tools && last.tools.length)) {
+      S.chat.messages.pop();
+    }
+    if (!S.chat.title) S.chat.title = (text || 'Chat').slice(0, 48);
     els.chatTitle.textContent = S.chat.title;
     await upsertChat(S.chat);
     S.chats = await getChats();
@@ -398,10 +415,11 @@ async function handleMenu(action) {
   }
   else if (action === 'clear') clearCurrentChat();
   else if (action === 'export') {
-    const text = S.chat.messages.map(m => `${m.role === 'user' ? 'Вы' : 'Ассистент'}: ${m.text}`).join('\n\n');
+    const text = S.chat.messages.map(m => `${m.role === 'user' ? 'User' : 'Assistant'}: ${m.text}`).join('\n\n');
     await navigator.clipboard.writeText(text);
     toast(t('exported'));
   }
+  
   else if (action === 'about') toast(t('about'));
 }
 
@@ -415,7 +433,9 @@ function bindEvents() {
   });
   els.stop.onclick = () => {
     S.controller?.abort();
-    if (S.settings.mode === 'mcp') abortSession(S.settings.opencodeUrl, S.settings.opencodeSessionId);
+    if (S.settings.mode === 'mcp' && S.chat?.opencodeSessionId) {
+      abortSession(S.settings.opencodeUrl, S.chat.opencodeSessionId);
+    }
   };
   $('btn-new-chat').onclick = async () => {
     S.chat = newChat();

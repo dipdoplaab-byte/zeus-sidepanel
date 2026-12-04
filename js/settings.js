@@ -111,10 +111,16 @@ function collect() {
       model: card.querySelector('.pc-model').value
     };
   });
+  if (!S.providers.length) {
+    // Keep previous providers if DOM is not ready.
+    const prev = Array.isArray(old) && old.length ? old : S.providers;
+    S.providers = prev;
+  }
   if (!S.providers.some(p => p.id === S.activeProviderId)) {
     S.activeProviderId = S.providers.find(p => p.enabled)?.id || S.providers[0]?.id || S.activeProviderId;
   }
-  S.mode = document.querySelector('input[name="mode"]:checked').value;
+  const modeEl = document.querySelector('input[name="mode"]:checked');
+  S.mode = modeEl ? modeEl.value : (S.mode || 'local');
   S.bridgeUrl = $('cfg-bridgeUrl').value;
   S.opencodeUrl = $('cfg-opencodeUrl').value;
   S.opencodeModel = $('cfg-opencodeModel').value;

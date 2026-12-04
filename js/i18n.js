@@ -4,7 +4,7 @@ const DICT = {
     menuTheme: 'Тёмная тема', menuClear: 'Очистить чат', menuExport: 'Экспорт чата', menuAbout: 'О расширении',
     settingsSub: 'Настройки расширения',
     modeTitle: 'Режим работы', modeLocalTitle: 'Build',
-    modeLocalDesc: 'Агент собирает HTML прямо в браузере через ваши модели или локальную Ollama. Доступа к ПК нет.',
+    modeLocalDesc: 'Агент собирает HTML прямо в браузере через ваши модели или локальную Ollama. Выполнение JS на странице выключено по умолчанию и включается отдельной настройкой.',
     modeMcpDesc: 'Агент только планирует действия и объясняет шаги, не меняя страницу.',
     providersTitle: 'Провайдеры моделей', addProvider: 'Добавить',
     providersHint: 'Базовый провайдер — локальная Ollama (http://127.0.0.1:11434). Список моделей подтягивается автоматически.',
@@ -27,14 +27,14 @@ const DICT = {
     needModel: 'Выберите модель в настройках', needBridge: 'MCP-мост недоступен. Проверьте настройки и запуск моста.',
     toolDone: 'готово', toolError: 'ошибка', toolRunning: 'выполняется…',
     themeSwitched: 'Тема переключена',
-    about: 'Zeus v1.5 — панель браузера с режимами Build (сборка HTML во вкладке) и MCP.'
+    about: 'Zeus v1.2.0 — панель браузера с режимами Build (сборка HTML во вкладке) и MCP.'
   },
   en: {
     menuSettings: 'Settings', menuModeLocal: 'Build', menuModeMcp: 'MCP',
     menuTheme: 'Dark theme', menuClear: 'Clear chat', menuExport: 'Export chat', menuAbout: 'About',
     settingsSub: 'Extension settings',
     modeTitle: 'Working mode', modeLocalTitle: 'Build',
-    modeLocalDesc: 'The agent builds HTML directly in the browser tab using your models or local Ollama. No PC access.',
+    modeLocalDesc: 'The agent builds HTML directly in the browser tab using your models or local Ollama. Optional JS execution is controlled by a separate setting.',
     modeMcpDesc: 'The agent only plans actions and explains steps without changing the page.',
     providersTitle: 'Model providers', addProvider: 'Add',
     providersHint: 'Default provider is local Ollama (http://127.0.0.1:11434). Model list is fetched automatically.',
@@ -57,7 +57,7 @@ const DICT = {
     needModel: 'Select a model in settings', needBridge: 'MCP bridge unavailable. Check settings and bridge.',
     toolDone: 'done', toolError: 'error', toolRunning: 'running…',
     themeSwitched: 'Theme switched',
-    about: 'Zeus v1.5 — browser panel with Build (HTML in the tab) and MCP modes.'
+    about: 'Zeus v1.2.0 — browser panel with Build (HTML in the tab) and MCP modes.'
   }
 };
 

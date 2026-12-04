@@ -1,5 +1,3 @@
-import { callTool, resultToMcpContent } from './tools.js';
-
 export class BridgeClient {
   constructor(url, onStatus = () => {}) {
     // Accept both the bare host and the explicit /extension path from older settings.
@@ -15,51 +13,86 @@ export class BridgeClient {
 
   async connect() {
     this.intentional = false;
-    if (this.ws && (this.ws.readyState === WebSocket.OPEN || this.ws.readyState === WebSocket.CONNECTING)) return true;
+    if (this.ws && this.ws.readyState === WebSocket.OPEN) return true;
+    if (this.ws && this.ws.readyState === WebSocket.CONNECTING) {
+      return await this._waitForOpen(this.ws, 3000);
+    }
     try {
-      this.ws = new WebSocket(this.url);
-      this.ws.onopen = () => {
-        this.connected = true;
-        this.onStatus(true, '');
-        this._send({ jsonrpc: '2.0', method: 'extension/register', params: { client: 'kakadu-sidepanel', version: '1.0.0' } });
-      };
-      this.ws.onmessage = (ev) => this._handle(ev.data);
-      this.ws.onclose = () => {
-        this.connected = false;
-        this.onStatus(false, 'Мост отключён');
-        if (!this.intentional) this._scheduleReconnect();
-      };
-      this.ws.onerror = () => { /* close will handle status */ };
-      return await new Promise((resolve) => {
-        const check = () => {
-          if (this.ws.readyState === WebSocket.OPEN) return resolve(true);
-          if (this.ws.readyState === WebSocket.CLOSED) return resolve(false);
-          setTimeout(check, 100);
-        };
-        const timer = setTimeout(() => resolve(false), 3000);
-        const orig = this.ws.onopen;
-        this.ws.onopen = (e) => { clearTimeout(timer); orig?.call(this.ws, e); };
-        check();
-      });
+      const ws = new WebSocket(this.url);
+      this.ws = ws;
+      return await this._waitForOpen(ws, 3000);
     } catch (err) {
-      this.onStatus(false, err.message);
+      this.onStatus(false, err.message || String(err));
       return false;
     }
   }
 
+  _waitForOpen(ws, timeoutMs) {
+    return new Promise((resolve) => {
+      let settled = false;
+      const finish = (value) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve(value);
+      };
+      const timer = setTimeout(() => {
+        if (ws.readyState !== WebSocket.OPEN) {
+          try { ws.close(); } catch { /* ignore */ }
+        }
+        finish(false);
+      }, timeoutMs);
+
+      ws.onopen = () => {
+        this.connected = true;
+        this.onStatus(true, '');
+        this._send({ jsonrpc: '2.0', method: 'extension/register', params: { client: 'zeus-sidepanel', version: '1.2.0' } });
+        finish(true);
+      };
+      ws.onmessage = (ev) => this._handle(ev.data);
+      ws.onclose = () => {
+        const wasConnected = this.connected;
+        this.connected = false;
+        this._rejectPending('Bridge disconnected');
+        if (this.ws === ws) this.ws = null;
+        this.onStatus(false, wasConnected ? 'Disconnected' : 'Connection failed');
+        finish(false);
+        if (!this.intentional) this._scheduleReconnect();
+      };
+      ws.onerror = () => { /* close will handle status */ };
+
+      // If the socket already transitioned before handlers attached.
+      if (ws.readyState === WebSocket.OPEN) {
+        ws.onopen?.();
+      } else if (ws.readyState === WebSocket.CLOSED || ws.readyState === WebSocket.CLOSING) {
+        finish(false);
+      }
+    });
+  }
+
   _scheduleReconnect() {
-    if (this.reconnectTimer) return;
+    if (this.reconnectTimer || this.intentional) return;
     this.reconnectTimer = setTimeout(() => {
       this.reconnectTimer = null;
-      this.connect();
+      this.connect().catch(() => {});
     }, 3000);
+  }
+
+  _rejectPending(message) {
+    for (const { reject } of this.pending.values()) {
+      try { reject(new Error(message)); } catch { /* ignore */ }
+    }
+    this.pending.clear();
   }
 
   disconnect() {
     this.intentional = true;
     clearTimeout(this.reconnectTimer);
     this.reconnectTimer = null;
-    if (this.ws) this.ws.close();
+    this._rejectPending('Bridge disconnected');
+    if (this.ws) {
+      try { this.ws.close(); } catch { /* ignore */ }
+    }
     this.ws = null;
     this.connected = false;
     this.onStatus(false, '');
@@ -77,12 +110,13 @@ export class BridgeClient {
     if (msg.method === 'tools/call') {
       const { name, arguments: args } = msg.params || {};
       try {
+        const { callTool, resultToMcpContent } = await import('./tools.js');
         const result = await callTool(name, args || {});
         this._send({ jsonrpc: '2.0', id: msg.id, result: { content: resultToMcpContent(result), isError: false } });
       } catch (err) {
         this._send({
           jsonrpc: '2.0', id: msg.id,
-          result: { content: [{ type: 'text', text: err.message || String(err) }], isError: true }
+          result: { content: [{ type: 'text', text: err?.message || String(err) }], isError: true }
         });
       }
       return;
@@ -99,20 +133,21 @@ export class BridgeClient {
   }
 
   async request(method, params = {}) {
-    if (!this.connected) throw new Error('Bridge not connected');
+    if (!this.connected || !this.ws || this.ws.readyState !== WebSocket.OPEN) throw new Error('Bridge not connected');
     const id = ++this.seq;
     return await new Promise((resolve, reject) => {
-      this.pending.set(id, { resolve, reject });
-      if (!this._send({ jsonrpc: '2.0', id, method, params })) {
-        this.pending.delete(id);
-        reject(new Error('Bridge send failed'));
-      }
-      setTimeout(() => {
+      const timer = setTimeout(() => {
         if (this.pending.has(id)) {
           this.pending.delete(id);
           reject(new Error('Bridge timeout'));
         }
       }, 20000);
+      this.pending.set(id, { resolve: (v) => { clearTimeout(timer); resolve(v); }, reject: (e) => { clearTimeout(timer); reject(e); } });
+      if (!this._send({ jsonrpc: '2.0', id, method, params })) {
+        clearTimeout(timer);
+        this.pending.delete(id);
+        reject(new Error('Bridge send failed'));
+      }
     });
   }
 }

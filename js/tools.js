@@ -3,9 +3,20 @@ export async function loadToolDefs() {
   return res.json();
 }
 
-export function toOpenAITools(defs, allowJs = false) {
+export function toOpenAITools(defs, opts = false) {
+  const options = typeof opts === 'object' && opts ? opts : { allowJs: !!opts, safeMode: false };
+  const allowJs = !!options.allowJs;
+  const safeMode = !!options.safeMode;
+  const blocked = new Set();
+  if (!allowJs) blocked.add('run_js');
+  if (safeMode) {
+    blocked.add('run_js');
+    blocked.add('navigate');
+    blocked.add('close_tab');
+    blocked.add('render_html');
+  }
   return defs
-    .filter(d => allowJs || d.name !== 'run_js')
+    .filter(d => !blocked.has(d.name))
     .map(d => ({
       type: 'function',
       function: {
@@ -27,13 +38,13 @@ export function resultToText(result) {
   let text;
   if (typeof result === 'string') text = result;
   else text = JSON.stringify(result, null, 2);
-  if (text.length > 20000) text = text.slice(0, 20000) + '\n… [truncated]';
+  if (text.length > 20000) text = text.slice(0, 20000) + '\n...[truncated]';
   return text;
 }
 
 export function resultToLLMContent(result) {
   const content = [{ type: 'text', text: resultToText(result) }];
-  if (result && result.dataUrl && result.dataUrl.startsWith('data:image/')) {
+  if (result && typeof result === 'object' && result.dataUrl && typeof result.dataUrl === 'string' && result.dataUrl.startsWith('data:image/')) {
     content.push({ type: 'image_url', image_url: { url: result.dataUrl } });
   }
   return content;
@@ -41,7 +52,7 @@ export function resultToLLMContent(result) {
 
 export function resultToMcpContent(result) {
   const content = [{ type: 'text', text: resultToText(result) }];
-  if (result && result.dataUrl && result.dataUrl.startsWith('data:image/')) {
+  if (result && typeof result === 'object' && result.dataUrl && typeof result.dataUrl === 'string' && result.dataUrl.startsWith('data:image/')) {
     content.push({
       type: 'image',
       data: result.dataUrl.split(',')[1] || '',

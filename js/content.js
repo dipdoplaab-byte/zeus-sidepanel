@@ -1,6 +1,6 @@
 (() => {
-  if (window.__kakaduContentReady) return;
-  window.__kakaduContentReady = true;
+  if (window.__zeusContentReady) return;
+  window.__zeusContentReady = true;
 
   let index = [];
   const INTERACTIVE = 'a,button,input,select,textarea,[contenteditable="true"],[role="button"],[role="tab"],[role="menuitem"],summary';
@@ -82,19 +82,33 @@
     };
   }
 
+  function keyCode(key) {
+    if (key.length === 1) {
+      if (/[a-z]/i.test(key)) return 'Key' + key.toUpperCase();
+      if (/[0-9]/.test(key)) return 'Digit' + key;
+      if (key === ' ') return 'Space';
+      const punct = { '.': 'Period', ',': 'Comma', '/': 'Slash', '\\': 'Backslash', ';': 'Semicolon', "'": 'Quote', '[': 'BracketLeft', ']': 'BracketRight', '-': 'Minus', '=': 'Equal', '`': 'Backquote' };
+      return punct[key] || key;
+    }
+    const named = { Enter: 'Enter', Tab: 'Tab', Escape: 'Escape', Backspace: 'Backspace', Delete: 'Delete', ArrowUp: 'ArrowUp', ArrowDown: 'ArrowDown', ArrowLeft: 'ArrowLeft', ArrowRight: 'ArrowRight', Home: 'Home', End: 'End', PageUp: 'PageUp', PageDown: 'PageDown', Space: 'Space' };
+    return named[key] || key;
+  }
+
   const handlers = {
     read_page(args) {
-      let text = document.body ? document.body.innerText : '';
-      const limit = Number(args.limit) || 6000;
-      return { ok: true, title: document.title, url: location.href, text: text.slice(0, limit), truncated: text.length > limit };
+      const body = document.body;
+      let text = body ? (body.innerText || body.textContent || '') : '';
+      const limit = Math.max(0, Number(args.limit) || 6000);
+      return { ok: true, title: document.title || '', url: location.href, text: text.slice(0, limit), truncated: text.length > limit };
     },
     get_page_info() {
-      return { ok: true, title: document.title, url: location.href, lang: document.documentElement.lang || '', readyState: document.readyState };
+      return { ok: true, title: document.title || '', url: location.href, lang: document.documentElement?.lang || '', readyState: document.readyState || '' };
     },
     dom_snapshot(args) {
+      if (!document.body) return { ok: true, url: location.href, title: document.title || '', items: [] };
       const items = buildIndex(Number(args.limit) || 80);
       return {
-        ok: true, url: location.href, title: document.title,
+        ok: true, url: location.href, title: document.title || '',
         items: items.map(it => ({
           index: it.i, tag: it.tag, type: it.type, text: it.text, id: it.id,
           name: it.name, placeholder: it.placeholder, aria: it.aria,
@@ -131,16 +145,17 @@
     },
     press_key(args) {
       const key = String(args.key || '');
-      if (args.selector !== undefined || args.index !== undefined) resolve(args).focus();
-      const target = document.activeElement || document.body;
-      const init = { key, code: key.length === 1 ? 'Key' + key.toUpperCase() : key, bubbles: true, cancelable: true };
+      if (args.selector !== undefined || args.index !== undefined || args.text !== undefined) resolve(args).focus();
+      const target = document.activeElement || document.body || document.documentElement;
+      if (!target) throw new Error('No target element for key press');
+      const init = { key, code: keyCode(key), bubbles: true, cancelable: true };
       target.dispatchEvent(new KeyboardEvent('keydown', init));
       target.dispatchEvent(new KeyboardEvent('keypress', init));
       if (key.length === 1 && target.isContentEditable) {
         target.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: key }));
       }
       target.dispatchEvent(new KeyboardEvent('keyup', init));
-      return { ok: true, action: 'press_key', key, tag: target.tagName.toLowerCase() };
+      return { ok: true, action: 'press_key', key, tag: target.tagName ? target.tagName.toLowerCase() : '' };
     },
     select_option(args) {
       const el = resolve(args);
@@ -148,7 +163,8 @@
       const value = args.value !== undefined ? String(args.value) : null;
       if (value !== null) el.value = value;
       else {
-        const opt = Array.from(el.options).find(o => norm(o.text).toLowerCase() === norm(args.label).toLowerCase());
+        const wanted = norm(args.label).toLowerCase();
+        const opt = Array.from(el.options).find(o => norm(o.text).toLowerCase() === wanted);
         if (!opt) throw new Error('Option not found: ' + args.label);
         el.value = opt.value;
       }
@@ -159,7 +175,7 @@
     scroll(args) {
       const amount = Number(args.amount) || 600;
       const dy = args.direction === 'up' ? -amount : amount;
-      if (args.toBottom) window.scrollTo(0, document.body.scrollHeight);
+      if (args.toBottom) window.scrollTo(0, Math.max(document.body?.scrollHeight || 0, document.documentElement?.scrollHeight || 0));
       else window.scrollBy({ top: dy, behavior: 'smooth' });
       return { ok: true, action: 'scroll', y: window.scrollY };
     },
@@ -201,10 +217,14 @@
     },
     render_html(args) {
       const html = String(args.html || '');
+      if (!document.body) {
+        // Some pages (rare) may not have a body yet.
+        document.documentElement.appendChild(document.createElement('body'));
+      }
       document.body.innerHTML = html;
       if (args.title) document.title = String(args.title);
       window.scrollTo(0, 0);
-      return { ok: true, action: 'render_html', chars: html.length, title: document.title, url: location.href };
+      return { ok: true, action: 'render_html', chars: html.length, title: document.title || '', url: location.href };
     }
   };
 
@@ -215,10 +235,10 @@
       if (!handler) throw new Error('Unknown DOM tool: ' + msg.name);
       const result = handler(msg.args || {});
       if (result && typeof result.then === 'function') {
-        result.then(r => sendResponse(r)).catch(e => sendResponse({ ok: false, error: e.message }));
+        result.then(r => sendResponse(r)).catch(e => sendResponse({ ok: false, error: e?.message || String(e) }));
       } else sendResponse(result);
     } catch (e) {
-      sendResponse({ ok: false, error: e.message || String(e) });
+      sendResponse({ ok: false, error: e?.message || String(e) });
     }
     return true;
   });
