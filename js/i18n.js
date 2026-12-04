@@ -1,6 +1,6 @@
 const DICT = {
   ru: {
-    menuSettings: 'Настройки', menuModeLocal: 'Build', menuModeMcp: 'MCP',
+    menuSettings: 'Настройки', menuModeLocal: 'Build', menuModeMcp: 'Plan',
     menuTheme: 'Тёмная тема', menuClear: 'Очистить чат', menuExport: 'Экспорт чата', menuAbout: 'О расширении',
     settingsSub: 'Настройки расширения',
     modeTitle: 'Режим работы', modeLocalTitle: 'Build',
@@ -21,16 +21,16 @@ const DICT = {
     suggestion1: 'Что на этой странице?', suggestion2: 'Кратко перескажи статью', suggestion3: 'Заполни форму на странице',
     newChat: 'Новый чат', history: 'История чатов', askPlaceholder: 'Напиши сообщение…',
     thinking: 'работает…', disclaimer: 'Проверяй важную информацию.',
-    localLabel: 'BUILD', mcpLabel: 'MCP', chatCleared: 'Чат очищен',
+    localLabel: 'BUILD', mcpLabel: 'PLAN', chatCleared: 'Чат очищен',
     noModels: 'Модели не найдены', modelsFound: 'Найдено моделей', connectionOk: 'Подключение OK',
     connectionFail: 'Нет подключения', exported: 'Чат скопирован в буфер',
-    needModel: 'Выберите модель в настройках', needBridge: 'MCP-мост недоступен. Проверьте настройки и запуск моста.',
+    needModel: 'Выберите модель в настройках', needBridge: 'Plan-мост недоступен. Проверьте настройки и мост.',
     toolDone: 'готово', toolError: 'ошибка', toolRunning: 'выполняется…',
     themeSwitched: 'Тема переключена',
     about: 'Zeus v1.2.0 — панель браузера с режимами Build (сборка HTML во вкладке) и MCP.'
   },
   en: {
-    menuSettings: 'Settings', menuModeLocal: 'Build', menuModeMcp: 'MCP',
+    menuSettings: 'Settings', menuModeLocal: 'Build', menuModeMcp: 'Plan',
     menuTheme: 'Dark theme', menuClear: 'Clear chat', menuExport: 'Export chat', menuAbout: 'About',
     settingsSub: 'Extension settings',
     modeTitle: 'Working mode', modeLocalTitle: 'Build',
@@ -38,9 +38,9 @@ const DICT = {
     modeMcpDesc: 'The agent only plans actions and explains steps without changing the page.',
     providersTitle: 'Model providers', addProvider: 'Add',
     providersHint: 'Default provider is local Ollama (http://127.0.0.1:11434). Model list is fetched automatically.',
-    opencodeTitle: 'MCP', bridgeUrl: 'Bridge URL (WebSocket)', opencodeUrl: 'API',
+    opencodeTitle: 'Plan bridge', bridgeUrl: 'Bridge URL (WebSocket)', opencodeUrl: 'OpenCode API',
     opencodeModel: 'Model (optional)', autoConnect: 'Connect to bridge automatically',
-    testBridge: 'Test bridge', testOpencode: 'Test API',
+    testBridge: 'Test bridge', testOpencode: 'Test OpenCode API',
     behaviorTitle: 'Behavior', systemPrompt: 'System prompt', temperature: 'Temperature',
     maxTokens: 'Max tokens', safeMode: 'Safe Mode', showToolCalls: 'Show tool calls',
     allowJs: 'Allow arbitrary JS on page (unsafe)', language: 'Interface language',
@@ -51,13 +51,13 @@ const DICT = {
     suggestion1: 'What is on this page?', suggestion2: 'Summarize this article', suggestion3: 'Fill the form on this page',
     newChat: 'New chat', history: 'Chat history', askPlaceholder: 'Write a message…',
     thinking: 'working…', disclaimer: 'Check important information.',
-    localLabel: 'BUILD', mcpLabel: 'MCP', chatCleared: 'Chat cleared',
+    localLabel: 'BUILD', mcpLabel: 'PLAN', chatCleared: 'Chat cleared',
     noModels: 'No models found', modelsFound: 'Models found', connectionOk: 'Connection OK',
     connectionFail: 'No connection', exported: 'Chat copied to clipboard',
-    needModel: 'Select a model in settings', needBridge: 'MCP bridge unavailable. Check settings and bridge.',
+    needModel: 'Select a model in settings', needBridge: 'Plan bridge unavailable. Check settings and bridge.',
     toolDone: 'done', toolError: 'error', toolRunning: 'running…',
     themeSwitched: 'Theme switched',
-    about: 'Zeus v1.2.0 — browser panel with Build (HTML in the tab) and MCP modes.'
+    about: 'Zeus v1.2.0 — browser panel with Build and Plan modes.'
   }
 };
 

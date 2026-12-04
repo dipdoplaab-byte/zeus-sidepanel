@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Zeus — панель браузера",
   "version": "1.2.0",
-  "description": "Browser side panel with your own models/Ollama or an MCP bridge for OpenCode.",
+  "description": "Browser side panel with your own models/Ollama or Plan mode via a local OpenCode bridge.",
   "minimum_chrome_version": "114",
   "permissions": [
     "sidePanel",
