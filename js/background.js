@@ -133,14 +133,14 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   if (tab?.id) await chrome.sidePanel.open({ tabId: tab.id }).catch(() => {});
 });
 
-/* ---------- Always-on bridge connection: browser tools for OpenCode via MCP ---------- */
+/* ---------- Always-on bridge connection: browser tools via local bridge ---------- */
 let bridgeWs = null;
 let bridgeUrl = '';
 let bridgeConnecting = false;
 
 const BRIDGE_ALARM = 'zeus-bridge-keepalive';
 
-function mcpContent(result) {
+function toolContent(result) {
   const text = typeof result === 'string' ? result : JSON.stringify(result, null, 2);
   const content = [{ type: 'text', text: text.slice(0, 20000) }];
   if (result && typeof result === 'object' && typeof result.dataUrl === 'string' && result.dataUrl.startsWith('data:image/')) {
@@ -160,9 +160,9 @@ async function ensureBridgeAlarm(enabled) {
 async function connectBridgeFromBackground() {
   const data = await chrome.storage.local.get('settings');
   const settings = data.settings || {};
-  // The bridge is only needed in MCP mode. Avoid a failed WS connection (and a
+  // The bridge is only needed in Plan mode. Avoid a failed WS connection (and a
   // Chrome extension error) while the user works with local models.
-  if (settings.mode !== 'mcp') {
+  if (settings.mode !== 'plan') {
     await ensureBridgeAlarm(false);
     if (bridgeWs) { try { bridgeWs.close(); } catch { /* ignore */ } bridgeWs = null; }
     bridgeUrl = '';
@@ -191,7 +191,7 @@ async function connectBridgeFromBackground() {
       if (msg.method !== 'tools/call') return;
       try {
         const result = await runTool(msg.params?.name, msg.params?.arguments || {});
-        ws.send(JSON.stringify({ jsonrpc: '2.0', id: msg.id, result: { content: mcpContent(result), isError: false } }));
+        ws.send(JSON.stringify({ jsonrpc: '2.0', id: msg.id, result: { content: toolContent(result), isError: false } }));
       } catch (err) {
         try {
           ws.send(JSON.stringify({

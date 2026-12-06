@@ -21,8 +21,8 @@ const DEFAULT_SETTINGS = {
   showToolCalls: true,
   allowJs: false,
   bridgeUrl: 'ws://127.0.0.1:8787/extension',
-  opencodeUrl: 'http://127.0.0.1:4096',
-  opencodeModel: '',
+  planApiUrl: 'http://127.0.0.1:4096',
+  planModel: '',
   autoConnect: true
 };
 
@@ -56,7 +56,7 @@ export async function getSettings() {
   if (!settings.providers.some(p => p.id === settings.activeProviderId)) {
     settings.activeProviderId = settings.providers.find(p => p.enabled)?.id || settings.providers[0].id;
   }
-  settings.mode = settings.mode === 'mcp' ? 'mcp' : 'local';
+  settings.mode = settings.mode === 'plan' ? 'plan' : 'local';
   settings.language = settings.language === 'en' ? 'en' : 'ru';
   settings.theme = settings.theme === 'dark' ? 'dark' : 'light';
   settings.temperature = Number.isFinite(Number(settings.temperature)) ? Number(settings.temperature) : DEFAULT_SETTINGS.temperature;

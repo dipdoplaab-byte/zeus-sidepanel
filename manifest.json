@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Zeus — панель браузера",
   "version": "1.2.0",
-  "description": "Browser side panel with your own models/Ollama or Plan mode via a local OpenCode bridge.",
+  "description": "Browser side panel AI assistant for your own models (Ollama or any compatible endpoint).",
   "minimum_chrome_version": "114",
   "permissions": [
     "sidePanel",

@@ -3,7 +3,7 @@ import { setLang, t, applyI18n } from './i18n.js';
 import { loadToolDefs, toOpenAITools } from './tools.js';
 import { getModels, chat as providerChat } from './providers.js';
 import { BridgeClient } from './bridge-client.js';
-import { testOpenCode, sendMessage as sendOpenCode, abortSession } from './opencode.js';
+import { testPlanApi, sendMessage as sendPlan, abortSession } from './plan-api.js';
 
 const $ = id => document.getElementById(id);
 const els = {
@@ -18,7 +18,7 @@ const els = {
 const S = {
   settings: null, chats: [], chat: null, toolDefs: [],
   sending: false, controller: null, bridge: null, bridgeConnected: false,
-  attachments: [], listening: false, lastStreamUpdate: 0, opencodeOk: false
+  attachments: [], listening: false, lastStreamUpdate: 0, planApiOk: false
 };
 
 function toast(msg) {
@@ -151,26 +151,26 @@ function applyTheme() {
 }
 
 function updateModeUI() {
-  const mcp = S.settings.mode === 'mcp';
-  els.modeLabel.textContent = mcp ? t('mcpLabel') : t('localLabel');
-  els.modeChip.classList.toggle('mcp', mcp);
+  const plan = S.settings.mode === 'plan';
+  els.modeLabel.textContent = plan ? t('planLabel') : t('localLabel');
+  els.modeChip.classList.toggle('plan', plan);
   els.hint.textContent = t('disclaimer');
   els.newChatLabel.textContent = t('newChat');
-  els.brand.textContent = mcp ? `${t('brandName')} · MCP` : `${t('brandName')} · BUILD`;
+  els.brand.textContent = plan ? `${t('brandName')} · PLAN` : `${t('brandName')} · BUILD`;
   const typingLabel = els.typing.querySelector('#typing-label');
   if (typingLabel) typingLabel.textContent = t('thinking');
-  if (mcp) {
-    const ok = S.bridgeConnected && S.opencodeOk;
+  if (plan) {
+    const ok = S.bridgeConnected && S.planApiOk;
     els.banner.classList.remove('hidden');
     els.banner.classList.toggle('ok', ok);
     els.banner.classList.toggle('err', !ok);
     if (ok) {
-      const sid = S.chat?.opencodeSessionId ? ` · session ${String(S.chat.opencodeSessionId).slice(-8)}` : '';
-      els.bannerText.textContent = `MCP connected${S.settings.opencodeModel ? ' · ' + S.settings.opencodeModel : ''}${sid}`;
+      const sid = S.chat?.planSessionId ? ` · session ${String(S.chat.planSessionId).slice(-8)}` : '';
+      els.bannerText.textContent = `Bridge connected${S.settings.planModel ? ' · ' + S.settings.planModel : ''}${sid}`;
     } else if (!S.bridgeConnected) {
       els.bannerText.textContent = t('needBridge');
     } else {
-      els.bannerText.textContent = 'MCP bridge is connected, but OpenCode API is unavailable.';
+      els.bannerText.textContent = 'Bridge is connected, but the Plan API is unavailable.';
     }
   } else {
     els.banner.classList.remove('hidden');
@@ -196,9 +196,9 @@ async function refreshLocalStatus() {
   }
 }
 
-async function refreshMcpStatus() {
-  try { S.opencodeOk = await testOpenCode(S.settings.opencodeUrl); }
-  catch { S.opencodeOk = false; }
+async function refreshPlanStatus() {
+  try { S.planApiOk = await testPlanApi(S.settings.planApiUrl); }
+  catch { S.planApiOk = false; }
   updateModeUI();
 }
 
@@ -207,10 +207,10 @@ async function connectBridge() {
     S.bridge = new BridgeClient(S.settings.bridgeUrl, (ok, err) => {
       S.bridgeConnected = ok;
       updateModeUI();
-      if (!ok && err && S.settings.mode === 'mcp') els.bannerText.textContent = 'Мост: ' + err;
+      if (!ok && err && S.settings.mode === 'plan') els.bannerText.textContent = 'Мост: ' + err;
     });
   }
-  if (S.settings.autoConnect || S.settings.mode === 'mcp') await S.bridge.connect();
+  if (S.settings.autoConnect || S.settings.mode === 'plan') await S.bridge.connect();
 }
 
 function buildLocalMessages(userText) {
@@ -275,20 +275,20 @@ async function runLocal(text, assistant, signal) {
   }
 }
 
-async function runMcp(text, assistant, signal) {
+async function runPlan(text, assistant, signal) {
   if (!S.bridgeConnected) throw new Error(t('needBridge'));
-  let sid = S.chat?.opencodeSessionId || '';
-  await sendOpenCode({
-    url: S.settings.opencodeUrl,
+  let sid = S.chat?.planSessionId || '';
+  await sendPlan({
+    url: S.settings.planApiUrl,
     sessionId: sid,
-    model: S.settings.opencodeModel || undefined,
+    model: S.settings.planModel || undefined,
     text: 'PLAN mode: describe the steps and a short plan. Do not modify the page.\n\n' + String(text || ''),
     signal,
     onEvent: ev => {
       if (ev.type === 'session') {
         sid = ev.sessionId;
         if (S.chat) {
-          S.chat.opencodeSessionId = sid;
+          S.chat.planSessionId = sid;
           upsertChat(S.chat).catch(() => {});
         }
         els.bannerText.textContent = `PLAN · session ${String(sid).slice(-8)}`;
@@ -319,7 +319,7 @@ async function send(textOverride) {
   els.typing.classList.remove('hidden');
   S.controller = new AbortController();
   try {
-    if (S.settings.mode === 'mcp') await runMcp(text, assistant, S.controller.signal);
+    if (S.settings.mode === 'plan') await runPlan(text, assistant, S.controller.signal);
     else await runLocal(text, assistant, S.controller.signal);
   } catch (e) {
     if (e?.name !== 'AbortError') {
@@ -400,11 +400,11 @@ async function clearCurrentChat() {
 async function handleMenu(action) {
   els.menu.classList.add('hidden');
   if (action === 'settings') chrome.runtime.openOptionsPage();
-  else if (action === 'mode-local' || action === 'mode-mcp') {
-    S.settings.mode = action === 'mode-mcp' ? 'mcp' : 'local';
+  else if (action === 'mode-local' || action === 'mode-plan') {
+    S.settings.mode = action === 'mode-plan' ? 'plan' : 'local';
     await saveSettings({ mode: S.settings.mode });
     updateModeUI();
-    if (S.settings.mode === 'mcp') { await connectBridge(); await refreshMcpStatus(); }
+    if (S.settings.mode === 'plan') { await connectBridge(); await refreshPlanStatus(); }
     else refreshLocalStatus();
   }
   else if (action === 'theme') {
@@ -433,8 +433,8 @@ function bindEvents() {
   });
   els.stop.onclick = () => {
     S.controller?.abort();
-    if (S.settings.mode === 'mcp' && S.chat?.opencodeSessionId) {
-      abortSession(S.settings.opencodeUrl, S.chat.opencodeSessionId);
+    if (S.settings.mode === 'plan' && S.chat?.planSessionId) {
+      abortSession(S.settings.planApiUrl, S.chat.planSessionId);
     }
   };
   $('btn-new-chat').onclick = async () => {
@@ -451,7 +451,7 @@ function bindEvents() {
     if (!els.menu.classList.contains('hidden')) { els.menu.classList.add('hidden'); return; }
     window.close();
   };
-  els.modeChip.onclick = () => handleMenu(S.settings.mode === 'mcp' ? 'mode-local' : 'mode-mcp');
+  els.modeChip.onclick = () => handleMenu(S.settings.mode === 'plan' ? 'mode-local' : 'mode-plan');
   $('btn-mode-settings').onclick = () => chrome.runtime.openOptionsPage();
   $('btn-menu').onclick = () => els.menu.classList.toggle('hidden');
   els.menu.querySelectorAll('button').forEach(b => b.onclick = () => handleMenu(b.dataset.action));
@@ -484,7 +484,7 @@ async function init() {
   renderAttachments();
   renderMessages();
   updateModeUI();
-  if (S.settings.mode === 'mcp') { await connectBridge(); await refreshMcpStatus(); }
+  if (S.settings.mode === 'plan') { await connectBridge(); await refreshPlanStatus(); }
   else {
     await refreshLocalStatus();
   }
@@ -502,7 +502,7 @@ chrome.storage.onChanged.addListener(async (changes, area) => {
   S.settings = await getSettings();
   applyTheme();
   updateModeUI();
-  if (S.settings.mode === 'mcp') refreshMcpStatus();
+  if (S.settings.mode === 'plan') refreshPlanStatus();
   else refreshLocalStatus();
 });
 

@@ -14,9 +14,9 @@ function normalizeModel(model) {
   return { modelID: raw };
 }
 
-export async function testOpenCode(url) {
+export async function testPlanApi(url) {
   const res = await fetch(base(url) + '/session', { signal: AbortSignal.timeout(5000) });
-  if (!res.ok) throw new Error('OpenCode HTTP ' + res.status);
+  if (!res.ok) throw new Error('Plan API HTTP ' + res.status);
   const sessions = await res.json();
   return Array.isArray(sessions);
 }
@@ -28,7 +28,7 @@ export async function createSession(url, model) {
   const res = await fetch(base(url) + '/session', {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
   });
-  if (!res.ok) throw new Error('OpenCode create session HTTP ' + res.status);
+  if (!res.ok) throw new Error('Plan API create session HTTP ' + res.status);
   return await res.json();
 }
 
@@ -37,7 +37,7 @@ export async function sendMessage({ url, sessionId, model, text, signal, onEvent
   if (!sid) {
     const session = await createSession(url, model);
     sid = session?.id;
-    if (!sid) throw new Error('OpenCode did not return a session id');
+    if (!sid) throw new Error('Plan API did not return a session id');
     onEvent?.({ type: 'session', sessionId: sid });
   }
   const body = { parts: [{ type: 'text', text: String(text || '') }] };
@@ -51,7 +51,7 @@ export async function sendMessage({ url, sessionId, model, text, signal, onEvent
   });
   if (!res.ok) {
     const errText = (await res.text().catch(() => '')).slice(0, 300);
-    throw new Error('OpenCode HTTP ' + res.status + (errText ? ': ' + errText : ''));
+    throw new Error('Plan API HTTP ' + res.status + (errText ? ': ' + errText : ''));
   }
   const data = await res.json();
   const parts = Array.isArray(data?.parts) ? data.parts : [];
@@ -60,7 +60,7 @@ export async function sendMessage({ url, sessionId, model, text, signal, onEvent
     .map(p => p.text)
     .join('\n')
     .trim();
-  const fallback = 'OpenCode returned no text response.';
+  const fallback = 'Plan API returned no text response.';
   const out = textOut || fallback;
   onEvent?.({ type: 'token', text: out });
   return out;

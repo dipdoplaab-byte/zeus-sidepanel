@@ -25,11 +25,11 @@
           <div class="mode-card-title" data-i18n="modeLocalTitle">Build</div>
           <div class="mode-card-desc" data-i18n="modeLocalDesc">Агент собирает HTML прямо в браузере через ваши модели или локальную Ollama. Доступа к ПК нет.</div>
         </label>
-        <label class="mode-card" id="card-mcp">
-          <input type="radio" name="mode" value="mcp" />
+        <label class="mode-card" id="card-plan">
+          <input type="radio" name="mode" value="plan" />
           <div class="mode-card-icon">⬡</div>
-          <div class="mode-card-title" data-i18n="mcpLabel">Plan</div>
-          <div class="mode-card-desc" data-i18n="modeMcpDesc">Агент только планирует действия и объясняет шаги, не меняя страницу.</div>
+          <div class="mode-card-title" data-i18n="planLabel">Plan</div>
+          <div class="mode-card-desc" data-i18n="modePlanDesc">Агент только планирует действия и объясняет шаги, не меняя страницу.</div>
         </label>
       </div>
     </section>
@@ -44,17 +44,17 @@
     </section>
 
     <section class="card">
-      <h2 data-i18n="opencodeTitle">Plan</h2>
+      <h2 data-i18n="planTitle">Plan</h2>
       <div class="grid-2 single-col">
         <label class="field"><span data-i18n="bridgeUrl">Адрес моста (WebSocket)</span><input id="cfg-bridgeUrl" type="text" value="ws://127.0.0.1:8787/extension" /></label>
-        <label class="field"><span data-i18n="opencodeUrl">API</span><input id="cfg-opencodeUrl" type="text" value="http://127.0.0.1:4096" /></label>
-        <label class="field"><span data-i18n="opencodeModel">Модель (необязательно)</span><input id="cfg-opencodeModel" type="text" placeholder="например moonshotai/kimi-k2.5" /></label>
+        <label class="field"><span data-i18n="planApiUrl">API</span><input id="cfg-planApiUrl" type="text" value="http://127.0.0.1:4096" /></label>
+        <label class="field"><span data-i18n="planModel">Модель (необязательно)</span><input id="cfg-planModel" type="text" placeholder="например provider/model" /></label>
         <label class="field checkbox"><input id="cfg-autoConnect" type="checkbox" checked /><span data-i18n="autoConnect">Подключаться к мосту автоматически</span></label>
       </div>
       <div class="row-actions">
         <button id="btn-test-bridge" class="ghost-btn" data-i18n="testBridge">Проверить мост</button>
-        <button id="btn-test-opencode" class="ghost-btn" data-i18n="testOpencode">Проверить API</button>
-        <span id="mcp-status" class="status-line"></span>
+        <button id="btn-test-plan-api" class="ghost-btn" data-i18n="testPlanApi">Проверить API</button>
+        <span id="plan-status" class="status-line"></span>
       </div>
     </section>
 

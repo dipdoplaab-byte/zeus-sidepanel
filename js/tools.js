@@ -50,7 +50,7 @@ export function resultToLLMContent(result) {
   return content;
 }
 
-export function resultToMcpContent(result) {
+export function resultToToolContent(result) {
   const content = [{ type: 'text', text: resultToText(result) }];
   if (result && typeof result === 'object' && result.dataUrl && typeof result.dataUrl === 'string' && result.dataUrl.startsWith('data:image/')) {
     content.push({

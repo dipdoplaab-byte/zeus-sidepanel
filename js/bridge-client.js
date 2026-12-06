@@ -110,9 +110,9 @@ export class BridgeClient {
     if (msg.method === 'tools/call') {
       const { name, arguments: args } = msg.params || {};
       try {
-        const { callTool, resultToMcpContent } = await import('./tools.js');
+        const { callTool, resultToToolContent } = await import('./tools.js');
         const result = await callTool(name, args || {});
-        this._send({ jsonrpc: '2.0', id: msg.id, result: { content: resultToMcpContent(result), isError: false } });
+        this._send({ jsonrpc: '2.0', id: msg.id, result: { content: resultToToolContent(result), isError: false } });
       } catch (err) {
         this._send({
           jsonrpc: '2.0', id: msg.id,

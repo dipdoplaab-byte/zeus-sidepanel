@@ -1,7 +1,7 @@
 import { getSettings, saveSettings, resetSettings } from './store.js';
 import { setLang, t, applyI18n } from './i18n.js';
 import { getModels } from './providers.js';
-import { testOpenCode } from './opencode.js';
+import { testPlanApi } from './plan-api.js';
 
 const $ = id => document.getElementById(id);
 let S = null;
@@ -122,8 +122,8 @@ function collect() {
   const modeEl = document.querySelector('input[name="mode"]:checked');
   S.mode = modeEl ? modeEl.value : (S.mode || 'local');
   S.bridgeUrl = $('cfg-bridgeUrl').value;
-  S.opencodeUrl = $('cfg-opencodeUrl').value;
-  S.opencodeModel = $('cfg-opencodeModel').value;
+  S.planApiUrl = $('cfg-planApiUrl').value;
+  S.planModel = $('cfg-planModel').value;
   S.autoConnect = $('cfg-autoConnect').checked;
   S.systemPrompt = $('cfg-systemPrompt').value;
   S.temperature = Number($('cfg-temperature').value);
@@ -139,8 +139,8 @@ function collect() {
 function fill() {
   document.querySelector(`input[name="mode"][value="${S.mode}"]`).checked = true;
   $('cfg-bridgeUrl').value = S.bridgeUrl;
-  $('cfg-opencodeUrl').value = S.opencodeUrl;
-  $('cfg-opencodeModel').value = S.opencodeModel || '';
+  $('cfg-planApiUrl').value = S.planApiUrl;
+  $('cfg-planModel').value = S.planModel || '';
   $('cfg-autoConnect').checked = !!S.autoConnect;
   $('cfg-systemPrompt').value = S.systemPrompt || '';
   $('cfg-temperature').value = S.temperature;
@@ -179,20 +179,20 @@ function bind() {
   $('btn-close-settings').onclick = () => window.close();
   $('btn-test-bridge').onclick = () => {
     const url = $('cfg-bridgeUrl').value;
-    $('mcp-status').textContent = 'Проверка…';
+    $('plan-status').textContent = 'Проверка…';
     try {
       const ws = new WebSocket(url);
-      const timer = setTimeout(() => { ws.close(); $('mcp-status').textContent = t('connectionFail'); }, 2500);
-      ws.onopen = () => { clearTimeout(timer); $('mcp-status').textContent = t('connectionOk') + ' · WebSocket'; ws.close(); };
-      ws.onerror = () => { clearTimeout(timer); $('mcp-status').textContent = t('connectionFail'); };
-    } catch (e) { $('mcp-status').textContent = e.message; }
+      const timer = setTimeout(() => { ws.close(); $('plan-status').textContent = t('connectionFail'); }, 2500);
+      ws.onopen = () => { clearTimeout(timer); $('plan-status').textContent = t('connectionOk') + ' · WebSocket'; ws.close(); };
+      ws.onerror = () => { clearTimeout(timer); $('plan-status').textContent = t('connectionFail'); };
+    } catch (e) { $('plan-status').textContent = e.message; }
   };
-  $('btn-test-opencode').onclick = async () => {
-    $('mcp-status').textContent = 'Проверка…';
+  $('btn-test-plan-api').onclick = async () => {
+    $('plan-status').textContent = 'Проверка…';
     try {
-      await testOpenCode($('cfg-opencodeUrl').value);
-      $('mcp-status').textContent = t('connectionOk') + ' · OpenCode';
-    } catch (e) { $('mcp-status').textContent = t('connectionFail') + ': ' + e.message; }
+      await testPlanApi($('cfg-planApiUrl').value);
+      $('plan-status').textContent = t('connectionOk') + ' · Plan API';
+    } catch (e) { $('plan-status').textContent = t('connectionFail') + ': ' + e.message; }
   };
   $('cfg-language').onchange = () => { collect(); setLang(S.language); applyI18n(); renderProviders(); };
   $('cfg-theme').onchange = () => { collect(); document.body.dataset.theme = S.theme === 'dark' ? 'dark' : 'light'; saveSettings(S); };

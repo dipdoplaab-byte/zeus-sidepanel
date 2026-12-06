@@ -1,13 +1,13 @@
 ﻿# Zeus AI Sidepanel
 
-Zeus is a Chrome/Chromium browser extension (Manifest V3) that adds an AI assistant to the browser side panel. It lets you chat with your own models (for example Ollama or any compatible provider endpoint) or use **Plan mode** through a local OpenCode bridge.
+Zeus is a Chrome/Chromium browser extension (Manifest V3) that adds an AI assistant to the browser side panel. It lets you chat with your own models (for example Ollama or any compatible provider endpoint) right next to the page you are on.
 
 ## What it does
 
 - **Side panel chat UI** - opens inside the browser side panel so the assistant is always available next to the current page.
 - **Two working modes**
   - **Build mode** - the agent works with your configured model provider (Ollama or another compatible endpoint) and can use browser tools to build or change content in the current tab.
-  - **Plan mode** - the agent connects to OpenCode through a local bridge and focuses on planning/explaining steps without changing the page.
+  - **Plan mode** - the agent focuses on planning and explaining steps without changing the page.
 - **Chat history** - create, switch, and keep multiple conversations.
 - **Page-aware assistance** - content script integration for working with the active tab/page context.
 - **Attachments and voice input** - attach files/images and use voice input from the composer.
@@ -29,7 +29,7 @@ extension/
 │   ├── content.js       # Content script for page integration
 │   ├── providers.js     # Model/provider requests
 │   ├── bridge-client.js # Plan-mode WebSocket bridge client
-│   ├── opencode.js      # OpenCode integration
+│   ├── plan-api.js      # Plan mode API integration
 │   ├── store.js         # Local storage/state
 │   ├── tools.js         # Tool definitions/loading
 │   ├── tools.json       # Tool schema/config
@@ -42,7 +42,7 @@ extension/
 
 - A Chromium-based browser with side panel support (Chrome 114+).
 - For Build mode: a running model provider (for example Ollama) or a compatible API endpoint.
-- For Plan mode: a running local OpenCode bridge configured in settings.
+- For Plan mode (optional): a local bridge configured in settings.
 
 ## Installation (unpacked)
 
@@ -67,7 +67,7 @@ Uses the selected provider/model directly. The assistant can use built-in browse
 
 ### Plan mode
 
-Uses a local OpenCode bridge (WebSocket/API settings). The assistant is intended for planning and step-by-step guidance without modifying the page.
+Uses a local bridge (WebSocket/API settings). The assistant is intended for planning and step-by-step guidance without modifying the page.
 
 ## Permissions
 
